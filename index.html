@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>🎂 Carta Interactiva para Renesito</title>
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fff7fb;
+      --primary: #ff4d6d;
+      --accent: #6c63ff;
+      --gold: #ffcc00;
+      --brown: #8d5a3a;
+      --pink: #ff85a1;
+      --shadow: 0 10px 30px rgba(0,0,0,.12);
+    }
+
+    body {
+      background: radial-gradient(circle at 20% 20%, #ffe5f0 0%, #fff7fb 40%, #ffffff 100%);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      color: #2b2b2b;
+      overflow-x: hidden;
+    }
+
+    .card-wrap {
+      width: min(980px, 94vw);
+      margin: 40px auto;
+    }
+
+    /* SOBRE */
+    .envelope {
+      position: relative;
+      width: 320px;
+      height: 220px;
+      margin: 0 auto 24px auto;
+      cursor: pointer;
+      transition: transform .4s ease;
+      filter: drop-shadow(var(--shadow));
+    }
+    .envelope:hover { transform: translateY(-4px) rotate(-1deg); }
+    .envelope .back {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, #fff 0%, #ffeef3 100%);
+      border: 2px solid #ffd6e1;
+      border-radius: 14px;
+    }
+    .envelope .flap {
+      position: absolute; left: 0; right: 0; top: 0; height: 50%;
+      background: linear-gradient(135deg, #ffd6e1, #fff);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-top-left-radius: 12px; border-top-right-radius: 12px;
+      transform-origin: top center;
+      transition: transform .7s ease;
+      border: 2px solid #ffd6e1; border-bottom: none;
+    }
+    .envelope .seal {
+      position: absolute; inset: 0;
+      display: grid; place-items: center;
+      pointer-events: none;
+    }
+    .seal .heart {
+      width: 44px; height: 44px;
+      background: var(--primary);
+      transform: rotate(45deg);
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(255,77,109,.35);
+    }
+    .heart::before, .heart::after { content: ""; position: absolute; width: 44px; height: 44px; background: var(--primary); border-radius: 50%; }
+    .heart::before { left: -22px; }
+    .heart::after  { top: -22px; }
+
+    .open .flap { transform: rotateX(160deg); }
+
+    .cta {
+      font-weight: 700; color: var(--primary); text-align: center;
+      letter-spacing: .4px;
+    }
+
+    /* CONTENIDO */
+    .hidden { display: none !important; }
+
+    .cake-stage {
+      position: relative;
+      width: 100%;
+      height: 420px;
+      background: linear-gradient(180deg, #ffffff 0 45%, #fff0f4 45% 100%);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .stage-inner { position: relative; width: 100%; height: 100%; display: grid; place-items: center; }
+
+    /* Pastel */
+    .cake {
+      position: relative;
+      width: 280px; height: 220px;
+      animation: bob 3s ease-in-out infinite;
+    }
+    @keyframes bob { 0%,100%{ transform: translateY(0)} 50%{ transform: translateY(-8px)} }
+
+    .cake .base {
+      position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 280px; height: 120px; background: #ffe0b2; border-radius: 14px;
+      box-shadow: inset 0 -12px 0 0 #ffd39a;
+      border: 2px solid #f3c287;
+    }
+    .cake .layer { position: absolute; left: 50%; transform: translateX(-50%); width: 240px; height: 70px; background: #ffc7de; border-radius: 12px; top: 70px; border: 2px solid #ffb2cf; box-shadow: inset 0 -10px 0 0 #ff9fc3; }
+    .cake .top   { position: absolute; left: 50%; transform: translateX(-50%); width: 200px; height: 54px; background: #fff; border-radius: 12px; top: 30px; border: 2px solid #ffd6e1; box-shadow: inset 0 -8px 0 0 #ffe9f0; }
+
+    /* Velas */
+    .candles { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); display: flex; gap: 14px; }
+    .candle { width: 14px; height: 44px; background: repeating-linear-gradient(180deg, #6c63ff 0 6px, #fff 6px 12px); border-radius: 6px; position: relative; border: 1px solid #584fe0; }
+    .flame { position: absolute; left: 50%; transform: translateX(-50%); top: -18px; width: 14px; height: 20px; background: radial-gradient(circle at 50% 60%, #fff 0 35%, var(--gold) 35% 100%); border-radius: 50% 50% 50% 50%/60% 60% 40% 40%; filter: drop-shadow(0 0 12px rgba(255, 204, 0, .8)); animation: flicker .18s infinite alternate ease-in-out; }
+    @keyframes flicker { from { transform: translateX(-50%) scale(1) } to { transform: translateX(-50%) scale(1.08) } }
+    .flame.wiggle { animation: flicker .12s infinite alternate ease-in-out, sway 1.2s infinite ease-in-out; }
+    @keyframes sway { 0%,100% { margin-left: 0 } 50% { margin-left: 4px } }
+    .flame.off { opacity: 0; filter: none; }
+
+    /* Humo al apagar */
+    .smoke { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; border-radius: 50%; background: rgba(120,120,120,.6); animation: smokeUp 1.4s ease-out forwards; }
+    @keyframes smokeUp { 0%{ opacity:1; transform: translate(-50%,0) scale(1)} 100%{ opacity:0; transform: translate(-50%,-50px) scale(1.8)} }
+
+    /* Mensajes */
+    .hint {
+      position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+      font-weight: 700; color: var(--accent); text-align: center;
+    }
+
+    .big-message {
+      text-align: center; font-weight: 900; font-size: clamp(18px, 3.6vw, 34px);
+      color: var(--primary); text-shadow: 0 4px 10px rgba(255,77,109,.15);
+      letter-spacing: .3px;
+    }
+
+    /* Confeti */
+    .confetti { position: fixed; top: -10px; width: 10px; height: 14px; pointer-events: none; opacity: .9; will-change: transform; }
+    @keyframes fall {
+      to { transform: translate3d(var(--xEnd), 100vh, 0) rotate(var(--rot)); opacity: 1; }
+    }
+
+    /* Botones y chips */
+    .chip { background: #fff; border: 1px dashed #ffd1dc; padding: 6px 12px; border-radius: 999px; font-weight: 700; color: var(--primary); }
+
+    .footer-note { font-size: 13px; opacity: .75; }
+
+  </style>
+</head>
+<body>
+  <div class="card-wrap">
+    <div class="text-center mb-2">
+      <span class="chip">Hecho con ♥ para RENESITO</span>
+    </div>
+
+    <!-- SOBRE -->
+    <div class="envelope" id="envelope" aria-label="Abrir carta" role="button">
+      <div class="back"></div>
+      <div class="flap"></div>
+      <div class="seal"><div class="heart"></div></div>
+    </div>
+    <p class="cta">Toca el sobre para abrir la carta ✉️</p>
+
+    <!-- ESCENA -->
+    <div id="scene" class="cake-stage hidden">
+      <div class="stage-inner">
+        <div class="cake" id="cake">
+          <div class="top">
+            <div class="candles" id="candles">
+              <div class="candle"><div class="flame wiggle"></div></div>
+              <div class="candle"><div class="flame wiggle"></div></div>
+              <div class="candle"><div class="flame wiggle"></div></div>
+              <div class="candle"><div class="flame wiggle"></div></div>
+              <div class="candle"><div class="flame wiggle"></div></div>
+            </div>
+          </div>
+          <div class="layer"></div>
+          <div class="base"></div>
+        </div>
+        <div class="hint text-center px-3">
+          <div class="big-message mb-1">AGITA EL CELULAR PARA APAGAR LAS VELAS</div>
+          <button id="blowBtn" class="btn btn-outline-primary btn-sm">Apagar velas (modo computadora)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MENSAJE FINAL -->
+    <div id="finalMessage" class="text-center mt-4 hidden">
+      <h2 class="big-message">¡feliz cumpleaños mi RENESITO PRECIOSO! 🎉</h2>
+      <p class="lead">TE AMO CON TODO MI CORAZÓN</p>
+    </div>
+
+  </div>
+
+  <!-- Audio: canción generada por WebAudio (no requiere archivos externos) -->
+  <audio id="bgAudio" class="d-none"></audio>
+
+  <script>
+    // Utilidades
+    const $ = (sel, p=document) => p.querySelector(sel);
+    const $$ = (sel, p=document) => [...p.querySelectorAll(sel)];
+
+    const envelope = $('#envelope');
+    const scene = $('#scene');
+    const finalMessage = $('#finalMessage');
+    const blowBtn = $('#blowBtn');
+
+    let candlesOut = false;
+    let motionReady = false;
+
+    function revealCard() {
+      envelope.classList.add('open');
+      scene.classList.remove('hidden');
+      startSong();
+      requestMotionIfNeeded();
+    }
+
+    envelope.addEventListener('click', revealCard, { once: true });
+
+    // === APAGAR VELAS ===
+    function puffCandles() {
+      if (candlesOut) return;
+      candlesOut = true;
+      $$('.flame').forEach(f => {
+        f.classList.add('off');
+        // humo
+        const s = document.createElement('span');
+        s.className = 'smoke';
+        f.parentElement.appendChild(s);
+        setTimeout(()=> s.remove(), 1400);
+      });
+      showFinal();
+      confettiBurst();
+    }
+
+    blowBtn.addEventListener('click', puffCandles);
+
+    // === DEVICEMOTION (agitar para apagar) ===
+    function requestMotionIfNeeded(){
+      const iOS = typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function';
+      if (iOS) {
+        DeviceMotionEvent.requestPermission().then(state => {
+          if (state === 'granted') attachMotion();
+        }).catch(()=>{});
+      } else {
+        attachMotion();
+      }
+    }
+
+    function attachMotion(){
+      if (motionReady) return; motionReady = true;
+      let last = 0, shakes = 0;
+      window.addEventListener('devicemotion', (e) => {
+        const a = e.accelerationIncludingGravity;
+        if (!a) return;
+        const magnitude = Math.abs(a.x||0) + Math.abs(a.y||0) + Math.abs(a.z||0);
+        const now = Date.now();
+        if (magnitude > 30 && now - last > 400) { // sacudida sensible
+          last = now; shakes++;
+          if (shakes >= 2) puffCandles();
+        }
+      });
+    }
+
+    // === MENSAJE FINAL ===
+    function showFinal(){
+      finalMessage.classList.remove('hidden');
+      // Desactivar hint
+      const hint = $('.hint');
+      if (hint) hint.classList.add('hidden');
+    }
+
+    // === CONFETI ===
+    function confettiBurst(count = 240) {
+      const colors = ['#ff4d6d', '#6c63ff', '#ffd166', '#06d6a0', '#ffd1dc', '#4cc9f0'];
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti';
+        // posición inicial
+        piece.style.left = Math.random() * 100 + 'vw';
+        // color y forma
+        piece.style.background = colors[Math.floor(Math.random()*colors.length)];
+        piece.style.borderRadius = Math.random() > .6 ? '50%': '2px';
+        piece.style.transform = `translate3d(0, -20px, 0)`;
+        // variables CSS para animación
+        const xEnd = (Math.random() * 2 - 1) * 30 + 'vw';
+        piece.style.setProperty('--xEnd', xEnd);
+        piece.style.setProperty('--rot', (Math.random()*720 - 360) + 'deg');
+        piece.style.animation = `fall ${6 + Math.random()*3}s linear forwards`;
+        document.body.appendChild(piece);
+        setTimeout(()=> piece.remove(), 10000);
+      }
+    }
+
+    // === CANCIÓN con WebAudio (Happy Birthday simplificado) ===
+    let audioCtx;
+    function startSong(){
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const tempo = 115; // BPM
+        const beat = 60/tempo; // dur de negra
+        const melody = [
+          // nota, dur (negras), pausa?
+          ['G4',1], ['G4',1], ['A4',2], ['G4',2], ['C5',2], ['B4',4],
+          ['G4',1], ['G4',1], ['A4',2], ['G4',2], ['D5',2], ['C5',4],
+          ['G4',1], ['G4',1], ['G5',2], ['E5',2], ['C5',2], ['B4',2], ['A4',3],
+          ['F5',1], ['F5',1], ['E5',2], ['C5',2], ['D5',2], ['C5',4]
+        ];
+        let t = audioCtx.currentTime + .05;
+        melody.forEach(([n, dur]) => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.type = 'triangle';
+          o.frequency.value = noteToFreq(n);
+          o.connect(g); g.connect(audioCtx.destination);
+          const len = dur*beat; // seconds
+          // envolvente
+          g.gain.setValueAtTime(0, t);
+          g.gain.linearRampToValueAtTime(0.15, t + 0.02);
+          g.gain.linearRampToValueAtTime(0.12, t + len - 0.05);
+          g.gain.linearRampToValueAtTime(0.0, t + len);
+          o.start(t);
+          o.stop(t + len + .01);
+          t += len + 0.02;
+        });
+      } catch (e) { /* sin audio */ }
+    }
+
+    function noteToFreq(note){
+      // ex: C4, A4, G#5
+      const A4 = 440;
+      const map = {C:0, 'C#':1, Db:1, D:2, 'D#':3, Eb:3, E:4, F:5, 'F#':6, Gb:6, G:7, 'G#':8, Ab:8, A:9, 'A#':10, Bb:10, B:11};
+      const m = note.match(/^([A-G]#?|Ab|Bb|Db|Gb|Eb)(\d)$/);
+      if (!m) return A4;
+      const [, n, oct] = m; const semitone = map[n];
+      const midi = semitone + 12*(parseInt(oct)+1);
+      const midiA4 = 69;
+      return A4 * Math.pow(2, (midi - midiA4)/12);
+    }
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
